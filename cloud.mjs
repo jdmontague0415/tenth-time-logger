@@ -13,7 +13,7 @@ export function tables(s,now){
   }
  }
  return [tasks,entries,[['Date','Task ID','Task Name','Actual Minutes','Rounded Hours'],...[...summary.values()].sort().map(([d,k,name,m,n])=>[d,k,name,m/60000,n/10])],
- [['Schema',1],['Sync',now],['Version','1.0.0'],['Timezone',s.prefs.zone],['Backup',s.backup],['Preferences',JSON.stringify(s.prefs)],['Counts',s.tasks.length,s.entries.length]]]
+ [['Schema',1],['Sync',now],['Version','1.0.1'],['Timezone',s.prefs.zone],['Backup',s.backup],['Preferences',JSON.stringify(s.prefs)],['Counts',s.tasks.length,s.entries.length]]]
 }
 export function decode([a,b,,m]){
  check(m[0][1]===1&&m[6][1]===a.length-1&&m[6][2]===b.length-1)

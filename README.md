@@ -12,6 +12,8 @@ No server account needed. IndexedDB is unencrypted and may be evicted. GitHub Pa
 
 ## Optional private Google backup
 
+For the deployed personal installation, the project and client are configured. In Settings choose Connect Google Sheets, keep the prefilled ID, leave the existing sheet blank and tap Save. Authorize the designated test account. For a separate deployment follow the steps below.
+
 1. In [Google Cloud](https://console.cloud.google.com/) choose the intended personal account. Create a dedicated project named Tenth. Enable Google Sheets API and Google Drive API in APIs & Services → Library.
 2. In Google Auth Platform configure Branding with Tenth and your email. Select External and Testing under Audience, add your personal email as a test user. Under Data Access add only https://www.googleapis.com/auth/drive.file .
 3. Create a Web application OAuth client under Clients. Add https://jdmontague0415.github.io as an authorized JavaScript origin without a path. No redirect URL is needed for this popup flow. Keep the client secret out of the app.

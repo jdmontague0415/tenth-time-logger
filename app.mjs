@@ -42,7 +42,7 @@ function transaction(change,queue=true,safety=false){
    s=next;z=zone(s.prefs.zone);date??=z.day(now())
    if(change)channel.postMessage('refresh')
    render()
-   if(queue&&s.queue.length)later()
+   if(change&&queue&&s.queue.length)later()
    resolve()
   }
  })
@@ -151,7 +151,7 @@ function edit(k){
 }
 function settings(){
  const p=s.prefs
- return '<h1>Settings</h1><h2>Appearance & time card</h2><section><small>'+p.theme+' · '+p.clock+' h · '+esc(p.zone)+'</small><p>'+(p.target?hours(p.target)+' h daily target':'No target')+'</p>'+btn('prefs','Edit preferences')+'</section><h2>Google Sheets</h2><section class="stack"><b>'+status()+'</b><small>'+s.queue.length+' changes pending · Last sync '+(s.synced?new Date(s.synced).toLocaleString():'never')+'</small><small class="danger">'+esc(error)+'</small>'+btn('connect',s.sheet?'Sign in again':'Connect Google Sheets')+(s.sheet?'<a target="_blank" rel="noreferrer" href="https://docs.google.com/spreadsheets/d/'+s.sheet+'/edit">Open spreadsheet ↗</a>'+btn('sync','Sync now')+btn('restore','Restore from Sheets')+btn('disconnect','Disconnect'):'')+'</section><h2>Data</h2><section class="stack">'+btn('json','Export JSON backup')+btn('import','Import backup')+'<input hidden id="file" type="file" accept=".json" aria-label="Import JSON">'+btn('previous','Recover pre-restore backup')+btn('details','Entry CSV')+btn('summary','Time card CSV')+btn('clear','Clear local data','danger')+'</section><h2>About · Tenth 1.0.0</h2><section>'+(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<b>Install on iPhone</b><p>Open in Safari → Share → Add to Home Screen → Add. Launch the icon online once before using it offline.</p>':'')+'<p>Local records are unencrypted. Protect your phone and keep private backups. Browser storage may be cleared. Other sites on this same GitHub Pages origin can access shared browser storage.</p><p>Only log information your employer permits on a personal device and, if connected, Google. Use one device. Sheets is an app-managed backup. Sync replaces its contents.</p><a href="https://github.com/jdmontague0415/tenth-time-logger" rel="noreferrer" target="_blank">GitHub project ↗</a></section>'
+ return '<h1>Settings</h1><h2>Appearance & time card</h2><section><small>'+p.theme+' · '+p.clock+' h · '+esc(p.zone)+'</small><p>'+(p.target?hours(p.target)+' h daily target':'No target')+'</p>'+btn('prefs','Edit preferences')+'</section><h2>Google Sheets</h2><section class="stack"><b>'+status()+'</b><small>'+s.queue.length+' changes pending · Last sync '+(s.synced?new Date(s.synced).toLocaleString():'never')+'</small><small class="danger">'+esc(error)+'</small>'+btn('connect',s.sheet?'Sign in again':'Connect Google Sheets')+(s.sheet?'<a target="_blank" rel="noreferrer" href="https://docs.google.com/spreadsheets/d/'+s.sheet+'/edit">Open spreadsheet ↗</a>'+btn('sync','Sync now')+btn('restore','Restore from Sheets')+btn('disconnect','Disconnect'):'')+'</section><h2>Data</h2><section class="stack">'+btn('json','Export JSON backup')+btn('import','Import backup')+'<input hidden id="file" type="file" accept=".json" aria-label="Import JSON">'+btn('previous','Recover pre-restore backup')+btn('details','Entry CSV')+btn('summary','Time card CSV')+btn('clear','Clear local data','danger')+'</section><h2>About · Tenth 1.0.1</h2><section>'+(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<b>Install on iPhone</b><p>Open in Safari → Share → Add to Home Screen → Add. Launch the icon online once before using it offline.</p>':'')+'<p>Local records are unencrypted. Protect your phone and keep private backups. Browser storage may be cleared. Other sites on this same GitHub Pages origin can access shared browser storage.</p><p>Only log information your employer permits on a personal device and, if connected, Google. Use one device. Sheets is an app-managed backup. Sync replaces its contents.</p><a href="https://github.com/jdmontague0415/tenth-time-logger" rel="noreferrer" target="_blank">GitHub project ↗</a></section>'
 }
 function preferences(){
  const p=s.prefs,days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -197,7 +197,7 @@ async function sync(){
 }
 async function connect(){
  await cloud.loadGoogle()
- show('Google Sheets','<label>Web OAuth client ID<input required name="client" value="'+esc(s.client||'')+'" placeholder="…apps.googleusercontent.com"></label><small>Save to authorize. Only use your own Google Cloud client.</small>'+(s.sheet?'':'<label>Existing Tenth sheet ID for restore (optional)<input name="sheet"></label><small>Leave blank to create a private backup.</small>'),async f=>{
+ show('Google Sheets','<label>Web OAuth client ID<input required name="client" value="'+esc(s.client||'912440308751-003i4aueel51ll0e0elr6o0t0ia4140k.apps.googleusercontent.com')+'" placeholder="…apps.googleusercontent.com"></label><small>The client ID is prefilled. Tap Save to sign in.</small>'+(s.sheet?'':'<label>Existing Tenth sheet ID for restore (optional)<input name="sheet"></label><small>Leave blank to create a private backup.</small>'),async f=>{
  check(/^[\w-]+\.apps\.googleusercontent\.com$/.test(f.client),'Enter your web client ID')
  await cloud.login(f.client)
  if(s.sheet&&!confirm('Sync this device to Sheets now? Cancel to sign in without uploading, then choose Restore from Sheets.')){clearTimeout(schedule);render();return} else if(f.sheet)return replace(await cloud.restore(f.sheet.trim()),{sheet:f.sheet.trim(),client:f.client})
@@ -260,7 +260,7 @@ document.onclick=async ev=>{
 }
 window.ononline=()=>{if(s){status();sync()}}
 window.onoffline=()=>{if(s)status()}
-document.onvisibilitychange=()=>{if(!document.hidden&&db&&!modal.open)read()}
+document.onvisibilitychange=()=>{if(!document.hidden&&db&&!modal.open)read().then(()=>{if(s.queue.length&&!error)later()})}
 let lastDay
 setInterval(()=>{
  if(!s||document.hidden||modal.open)return
@@ -281,8 +281,7 @@ if('serviceWorker' in navigator){
  registration=r
  const checkUpdate=()=>{if(r.waiting&&navigator.serviceWorker.controller)$('aside').hidden=false}
  checkUpdate()
- r.onupdatefound=()=>{r.installing.onstatechange=checkUpdate}
+ const watch=()=>{if(r.installing)r.installing.onstatechange=checkUpdate}
+ watch();r.onupdatefound=watch
  }).catch(()=>notify('Offline setup failed. Reopen online.'))
 }
-
-

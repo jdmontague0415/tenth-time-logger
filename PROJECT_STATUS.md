@@ -11,3 +11,5 @@ Node checks passed for rounding, transitions, duplicate taps, session recovery f
 - Export and restore JSON. Confirm bad dates and duplicate IDs are refused. Check an unrelated profile starts empty. Test an update while tracking.
 - With synthetic data only, follow README to connect, sync, disconnect network, edit, reconnect and retry. Check no duplicates, no anonymous Sheet access, no cached Google responses, restore and disconnect. Keep a JSON backup until verified.
 
+
+GitHub Pages opened at 375 × 812 in Chrome. In a separate browser profile a synthetic task with angle brackets rendered as text, survived reload while running and stopped at 0.0 hours. OAuth configured in testing mode. Physical iOS, airplane mode and authorization still need verification.
